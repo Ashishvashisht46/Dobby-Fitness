@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>DobbyFit — Coach, Plans, Nutrition, Cardio, Progress</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg: #080a18;
+      --muted: rgba(255,255,255,.70);
+    }
+    html,body{height:100%;}
+    body{font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, "Helvetica Neue", Arial;}
+    .t{transition: all .25s ease;}
+    .glass{background: linear-gradient(180deg, rgba(255,255,255,0.10), rgba(255,255,255,0.04)); backdrop-filter: blur(12px);}
+    .orb{
+      background:
+        radial-gradient(1000px 500px at 120% -20%, rgba(34,211,238,.16), transparent 60%),
+        radial-gradient(700px 500px at -10% 120%, rgba(124,58,237,.18), transparent 60%);
+    }
+    .bg-neo{
+      background:
+        radial-gradient(800px 400px at 80% -10%, rgba(124,58,237,.18), transparent 60%),
+        radial-gradient(600px 500px at -10% 110%, rgba(34,211,238,.18), transparent 60%),
+        linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+    }
+    .ring-neo{box-shadow: 0 10px 30px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,0.06);}
+    .dot{width:.5rem;height:.5rem;border-radius:9999px;display:inline-block}
+    .pill{border:1px solid rgba(255,255,255,.12)}
+  </style>
+</head>
+<body class="min-h-screen orb" style="background-color: var(--bg);">
+
+  <!-- Header -->
+  <header class="max-w-6xl mx-auto px-5 pt-6 md:pt-10">
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="h-11 w-11 rounded-2xl bg-gradient-to-br from-violet-600 to-cyan-400 flex items-center justify-center text-white font-extrabold shadow-lg">DF</div>
+        <div>
+          <div class="text-white font-extrabold text-xl md:text-2xl tracking-tight">DobbyFit</div>
+          <div class="text-cyan-200/80 text-xs">Coach • Plans • Nutrition • Cardio • Progress</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <div class="glass ring-neo rounded-xl px-3 py-2 flex items-center gap-2">
+          <span class="text-xs text-cyan-100/70">Tone</span>
+          <button id="toneUnhinged" class="t text-xs font-semibold px-2.5 py-1.5 rounded-md bg-violet-600 text-white">Unhinged</button>
+          <button id="toneLeashed" class="t text-xs font-semibold px-2.5 py-1.5 rounded-md bg-white/10 text-cyan-100 hover:bg-white/20">Leashed</button>
+        </div>
+        <div class="glass ring-neo rounded-xl px-3 py-2">
+          <div class="text-cyan-100 text-xs">Mode</div>
+          <div class="text-white font-bold text-lg flex items-center gap-2">
+            <span id="modeText">Demo</span>
+            <span id="modeDot" class="dot bg-amber-400"></span>
+          </div>
+        </div>
+        <div class="glass ring-neo rounded-xl px-3 py-2">
+          <div class="text-cyan-100 text-xs">Streak</div>
+          <div id="streakLabel" class="text-white font-bold text-lg">0 🔥</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hero -->
+    <div class="mt-6 md:mt-8 glass bg-neo ring-neo rounded-2xl p-5 md:p-6">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <h1 class="text-white text-2xl md:text-3xl font-extrabold leading-tight">
+            Track workouts, food, and burn — guided by Dobby AI.
+          </h1>
+          <p class="text-cyan-100/80 text-sm md:text-base mt-2">
+            Log what you eat, how much you move, and get plans and tips from your loyal coach.
+          </p>
+        </div>
+        <div class="text-right">
+          <div class="text-cyan-100 text-xs">Net Calories Today</div>
+          <div id="netToday" class="text-white font-extrabold text-xl">0 kcal</div>
+          <div id="netHint" class="text-[11px] text-cyan-200/75">intake − burned</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Body -->
+  <main class="max-w-6xl mx-auto px-5 pb-28 md:pb-10">
+    <!-- Nav -->
+    <nav class="mt-6 grid grid-cols-6 gap-2">
+      <button data-tab="coach" class="tab t glass ring-neo rounded-xl px-4 py-2 text-left text-cyan-100 hover:text-white hover:bg-white/10 border border-white/10">Coach</button>
+      <button data-tab="plans" class="tab t glass ring-neo rounded-xl px-4 py-2 text-left text-cyan-100 hover:text-white hover:bg-white/10 border border-white/10">Plans</button>
+      <button data-tab="nutrition" class="tab t glass ring-neo rounded-xl px-4 py-2 text-left text-cyan-100 hover:text-white hover:bg-white/10 border border-white/10">Nutrition</button>
+      <button data-tab="cardio" class="tab t glass ring-neo rounded-xl px-4 py-2 text-left text-cyan-100 hover:text-white hover:bg-white/10 border border-white/10">Cardio</button>
+      <button data-tab="progress" class="tab t glass ring-neo rounded-xl px-4 py-2 text-left text-cyan-100 hover:text-white hover:bg-white/10 border border-white/10">Progress</button>
+      <button data-tab="settings" class="tab t glass ring-neo rounded-xl px-4 py-2 text-left text-cyan-100 hover:text-white hover:bg-white/10 border border-white/10">Settings</button>
+    </nav>
+
+    <section class="mt-6 space-y-6">
+
+      <!-- Coach -->
+      <div id="tab-coach" class="glass bg-neo ring-neo rounded-2xl p-4 md:p-6">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <div class="text-white font-bold text-lg">Chat with Dobby</div>
+            <div id="coachHint" class="text-[11px] text-cyan-200/75">Demo replies until API is set</div>
+          </div>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-4">
+          <div class="md:col-span-2">
+            <div id="chatWindow" class="space-y-3 max-h-[46vh] overflow-y-auto pr-1"></div>
+            <div class="mt-4 flex flex-col sm:flex-row gap-3">
+              <input id="chatInput" type="text" placeholder='Try: "30-min no equipment plan" or "120g chicken calories?"'
+                     class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder-cyan-200/50 focus:outline-none focus:ring-2 focus:ring-violet-500/60" />
+              <button id="sendMsg" class="t px-5 py-3 rounded-xl bg-gradient-to-r from-violet-600 to-cyan-500 text-white font-semibold hover:opacity-90 shadow-lg">Send</button>
+            </div>
+          </div>
+
+          <aside class="space-y-3">
+            <div class="glass rounded-xl p-3 border border-white/10">
+              <div class="text-cyan-100 font-semibold mb-1">Quick Prompts</div>
+              <div class="flex flex-wrap gap-2">
+                <button class="qp t text-xs px-3 py-1.5 rounded-lg bg-white/10 text-cyan-100 hover:bg-white/20" data-q="Create a 7-day upper/lower split for muscle gain.">7-day split</button>
+                <button class="qp t text-xs px-3 py-1.5 rounded-lg bg-white/10 text-cyan-100 hover:bg-white/20" data-q="Low-impact cardio plan for 20 minutes.">Low-impact</button>
+                <button class="qp t text-xs px-3 py-1.5 rounded-lg bg-white/10 text-cyan-100 hover:bg-white/20" data-q="How many calories in 1 cup cooked rice + 150g chicken?">Meal calories</button>
+                <button class="qp t text-xs px-3 py-1.5 rounded-lg bg-white/10 text-cyan-100 hover:bg-white/20" data-q="Warm-up and cool-down for leg day.">Leg day prep</button>
+              </div>
+            </div>
+            <div class="glass rounded-xl p-3 border border-white/10">
+              <div class="text-cyan-100 font-semibold mb-1">Jump to</div>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="toPlans" class="t text-xs px-3 py-2 rounded-lg bg-gradient-to-r from-violet-600 to-cyan-500 text-white font-semibold hover:opacity-90">Plans</button>
+                <button id="toNutrition" class="t text-xs px-3 py-2 rounded-lg bg-white/10 text-cyan-100 hover:bg-white/20">Nutrition</button>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <!-- Plans -->
+      <div id="tab-plans" class="glass bg-neo ring-neo rounded-2xl p-4 md:p-6 hidden">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <div class="text-white font-bold text-lg">Weekly Planner</div>
+            <div id="planHint" class="text-[11px] text-cyan-200/75">Generated by Dobby (Demo until API)</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="quickBuild" class="t text-xs px-3 py-1.5 rounded-lg bg-white/10 text-cyan-100 hover:bg-white/20">Quick Build</button>
+            <button id="clearPlan" class="t text-xs px-3 py-1.5 rounded-lg bg-white/10 text-cyan-100 hover:bg-white/20">Clear</button>
+          </div>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-4">
+          <div class="space-y-3">
+            <label class="block">
+              <span class="text-cyan-100 text-sm">Goal</span>
+              <select id="goal" class="mt-1 w-full px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-white focus:ring-2 focus:ring-violet-500/60">
+                <option selected>Build muscle</option>
+                <option>Lose fat</option>
+                <option>Improve endurance</option>
+                <option>Mobility & recovery</option>
+              </select>
+            </label>
+            <label class="block">
+              <span class="text-cyan-100 text-sm">Session length</span>
+              <select id="length" class="mt-1 w-full px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-white focus:ring-2 focus:ring-violet-500/60">
+                <option>20 min</option>
+                <option selected>30 min</option>
+                <option>45 min</option>
+                <option>60 min</option>
+              </select>
+            </label>
+            <label class="block">
+              <span class="text-cyan-100 text-sm">Equipment</span>
+              <select id="equipment" class="mt-1 w-full px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-white focus:ring-2 focus:ring-violet-500/60">
+                <option selected>No equipment</option>
+                <option>Dumbbells</option>
+                <option>Full gym</option>
+              </select>
+            </label>
+            <label class="flex items-center gap-2">
+              <input id="includeMeals" type="checkbox" class="rounded bg-white/20 border-white/20" checked />
+              <span class="text-cyan-100 text-sm">Include meal ideas</span>
+            </label>
+            <button id="buildPlan" class="t w-full px-4 py-2.5 rounded-lg bg-gradient-to-r from-violet-600 to-cyan-500 text-white font-semibold hover:opacity-90">Generate Plan</button>
+          </div>
+
+          <div class="md:col-span-2">
+            <div id="weekPlan" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Nutrition -->
+      <div id="tab-nutrition" class="glass bg-neo ring-neo rounded-2xl p-4 md:p-6 hidden">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <div class="text-white font-bold text-lg">Nutrition — Calories In</div>
+            <div class="text-[11px] text-cyan-200/75">Log food, quantity, and calories</div>
+          </div>
+          <div class="text-right">
+            <div class="text-cyan-100 text-xs">Today’s Intake</div>
+            <div id="calInToday" class="text-white font-bold text-lg">0 kcal</div>
+          </div>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-4">
+          <div class="space-y-3">
+            <label class="block">
+              <span class="text-cyan-100 text-sm">Food</span>
+              <input id="foodName" placeholder="e.g., Chicken breast" class="mt-1 w-full px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-white placeholder-cyan-200/60" />
+            </label>
+            <div class="grid grid-cols-2 gap-3">
+              <label class="block">
+                <span class="text-cyan-100 text-sm">Quantity</span>
+                <input id="foodQty" type="number" min="0" step="1" value="100" class="mt-1 w-full px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-white" />
+              </label>
+              <label class="block">
+                <span class="text-cyan-100 text-sm">Unit</span>
+                <select id="foodUnit" class="mt-1 w-full px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-white">
+                  <option selected>g</option>
+                  <option>ml</option>
+                  <option>piece</option>
+                  <option>cup</option>
+                </select>
+              </label>
+            </div>
+            <label class="block">
+              <span class="text-cyan-100 text-sm">Calories per unit (kcal)</span>
+              <input id="foodKcalPer" type="number" min="0" step="0.01" placeholder="Auto when unit = g" class="mt-1 w-full px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-white placeholder-cyan-200/60" />
+            </label>
+            <div id="foodAutoHint" class="text-[11px] text-cyan-200/80 mt-1">Type a food and set unit to g — I’ll auto-fill kcal/gram and show the total.</div>
+            <button id="addFood" class="t w-full mt-2 px-4 py-2.5 rounded-lg bg-gradient-to-r from-violet-600 to-cyan-500 text-white font-semibold hover:opacity-90">Add Food</button>
+
+            <div class="glass rounded-xl p-3 border border-white/10">
+              <div class="text-cyan-100 font-semibold mb-1">Quick Add</div>
+              <div class="flex flex-wrap gap-2">
+                <button class="pill t text-xs px-3 py-1.5 rounded-full text-cyan-100 hover:bg-white/10" data-food='{"name":"Banana","qty":1,"unit":"piece","kcalPer":105}'>Banana ~105</button>
+                <button class="pill t text-xs px-3 py-1.5 rounded-full text-cyan-100 hover:bg-white/10" data-food='{"name":"Cooked rice","qty":1,"unit":"cup","kcalPer":200}'>Rice cup ~200</button>
+                <button class="pill t text-xs px-3 py-1.5 rounded-full text-cyan-100 hover:bg-white/10" data-food='{"name":"Chicken breast","qty":150,"unit":"g","kcalPer":1.65}'>Chicken 150g</button>
+              </div>
+              <div class="text-[11px] text-cyan-200/70 mt-2">Tip: If you have per-100g info, divide by 100 to get kcal/gram.</div>
+            </div>
+          </div>
+
+          <div class="md:col-span-2 space-y-4">
+            <div class="glass rounded-xl p-4 border border-white/10">
+              <div class="flex items-center justify-between">
+                <div class="text-cyan-100 font-semibold">Today's Foods</div>
+                <button id="clearFoods" class="t text-xs px-3 py-1 rounded-lg bg-white/10 text-cyan-100 hover:bg-white/20">Clear</button>
+              </div>
+              <div id="foodsList" class="mt-2 space-y-2"></div>
+            </div>
+
+            <div class="glass rounded-xl p-4 border border-white/10">
+              <div class="flex items-center justify-between">
+                <div class="text-cyan-100 font-semibold">This Week Intake</div>
+                <div id="intakeTotal" class="text-xs text-cyan-200/75">0 kcal</div>
+              </div>
+              <svg id="intakeChart" viewBox="0 0 320 100" class="w-full mt-2 rounded-lg bg-white/5 border border-white/10"></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cardio -->
+      <div id="tab-cardio" class="glass bg-neo ring-neo rounded-2xl p-4 md:p-6 hidden">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <div class="text-white font-bold text-lg">Cardio — Calories Out</div>
+            <div class="text-[11px] text-cyan-200/75">Estimate burn using your weight and activity</div>
+          </div>
+          <div class="text-right">
+            <div class="text-cyan-100 text-xs">Today’s Burn</div>
+            <div id="calOutToday" class="text-white font-bold text-lg">0 kcal</div>
+          </div>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-4">
+          <div class="space-y-3">
+            <label class="block">
+              <span class="text-cyan-100 text-sm">Activity</span>
+              <select id="cardioType" class="mt-1 w-full px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-white">
+                <option selected>Running</option>
+                <option>Walking</option>
+                <option>Cycling</option>
+                <option>Rowing</option>
+                <option>Elliptical</option>
+                <option>Swimming</option>
+              </select>
+            </label>
+            <div class="grid grid-cols-2 gap-3">
+              <label class="block">
+                <span class="text-cyan-100 text-sm">Duration (min)</span>
+                <input id="cardioMins" type="number" min="5" value="30" class="mt-1 w-full px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-white" />
+              </label>
+              <label class="block">
+                <span class="text-cyan-100 text-sm">Intensity</span>
+                <select id="cardioIntensity" class="mt-1 w-full px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-white">
+                  <option>Easy</option>
+                  <option selected>Moderate</option>
+                  <option>Hard</option>
+                </select>
+              </label>
+            </div>
+            <button id="addCardio" class="t w-full px-4 py-2.5 rounded-lg bg-gradient-to-r from-violet-600 to-cyan-500 text-white font-semibold hover:opacity-90">Add Cardio</button>
+
+            <div class="glass rounded-xl p-3 border border-white/10">
+              <div class="text-cyan-100 font-semibold mb-1">Weight</div>
+              <div class="grid grid-cols-3 gap-2">
+                <input id="userWeight" type="number" min="30" step="0.1" class="col-span-2 px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-white" placeholder="e.g., 70" />
+                <select id="weightUnit" class="px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-white">
+                  <option value="kg" selected>kg</option>
+                  <option value="lb">lb</option>
+                </select>
+              </div>
+              <div class="text-[11px] text-cyan-200/70 mt-2">Burn is estimated using standard MET values. For guidance only.</div>
+            </div>
+          </div>
+
+          <div class="md:col-span-2 space-y-4">
+            <div class="glass rounded-xl p-4 border border-white/10">
+              <div class="flex items-center justify-between">
+                <div class="text-cyan-100 font-semibold">Today's Cardio</div>
+                <button id="clearCardio" class="t text-xs px-3 py-1 rounded-lg bg-white/10 text-cyan-100 hover:bg-white/20">Clear</button>
+              </div>
+              <div id="cardioList" class="mt-2 space-y-2"></div>
+            </div>
+
+            <div class="glass rounded-xl p-4 border border-white/10">
+              <div class="flex items-center justify-between">
+                <div class="text-cyan-100 font-semibold">This Week Burn</div>
+                <div id="burnTotal" class="text-xs text-cyan-200/75">0 kcal</div>
+              </div>
+              <svg id="burnChart" viewBox="0 0 320 100" class="w-full mt-2 rounded-lg bg-white/5 border border-white/10"></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Progress -->
+      <div id="tab-progress" class="glass bg-neo ring-neo rounded-2xl p-4 md:p-6 hidden">
+        <div class="grid lg:grid-cols-3 gap-4">
+          <div class="space-y-3">
+            <div class="glass rounded-xl p-4 border border-white/10">
+              <div class="text-white font-bold text-lg">Add Workout Log</div>
+              <label class="block mt-2">
+                <span class="text-cyan-100 text-sm">Workout</span>
+                <select id="logWorkout" class="mt-1 w-full px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-white">
+                  <option>Full body</option>
+                  <option>Upper body</option>
+                  <option>Lower body</option>
+                  <option>Cardio</option>
+                  <option>Mobility</option>
+                </select>
+              </label>
+              <label class="block">
+                <span class="text-cyan-100 text-sm">Duration (min)</span>
+                <input id="logDuration" type="number" min="5" value="30" class="mt-1 w-full px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-white" />
+              </label>
+              <label class="block">
+                <span class="text-cyan-100 text-sm">Notes</span>
+                <input id="logNotes" placeholder="How did it feel?" class="mt-1 w-full px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-white placeholder-cyan-200/50" />
+              </label>
+              <button id="addLog" class="t w-full mt-2 px-4 py-2.5 rounded-lg bg-gradient-to-r from-violet-600 to-cyan-500 text-white font-semibold hover:opacity-90">Add Log</button>
+              <div class="text-xs text-cyan-200/80 mt-2">Log daily to build your streak.</div>
+            </div>
+
+            <div class="glass rounded-xl p-4 border border-white/10">
+              <div class="text-cyan-100 font-semibold">Net Calories Today</div>
+              <div id="netTodayLarge" class="text-white text-2xl font-extrabold mt-1">0 kcal</div>
+              <div id="netTip" class="text-[11px] text-cyan-200/75 mt-1">Aim for your goal range; consult a pro for targets.</div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-2 space-y-4">
+            <div class="glass rounded-xl p-4 border border-white/10">
+              <div class="flex items-center justify-between">
+                <div class="text-cyan-100 font-semibold">This Week Minutes</div>
+                <div id="chartTotal" class="text-xs text-cyan-200/75">0 min</div>
+              </div>
+              <svg id="minutesChart" viewBox="0 0 320 100" class="w-full mt-2 rounded-lg bg-white/5 border border-white/10"></svg>
+            </div>
+
+            <div class="glass rounded-xl p-4 border border-white/10">
+              <div class="text-cyan-100 font-semibold mb-2">Recent Logs</div>
+              <div id="logsList" class="space-y-2"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings -->
+      <div id="tab-settings" class="glass bg-neo ring-neo rounded-2xl p-4 md:p-6 hidden">
+        <div class="grid md:grid-cols-2 gap-4">
+          <div class="space-y-3">
+            <div class="glass rounded-xl p-4 border border-white/10">
+              <div class="text-white font-bold text-lg">General</div>
+              <label class="block mt-2">
+                <span class="text-cyan-100 text-sm">Default session length</span>
+                <select id="defLength" class="mt-1 w-full px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-white">
+                  <option>20 min</option>
+                  <option selected>30 min</option>
+                  <option>45 min</option>
+                  <option>60 min</option>
+                </select>
+              </label>
+              <label class="block mt-2">
+                <span class="text-cyan-100 text-sm">Units</span>
+                <select id="units" class="mt-1 w-full px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-white">
+                  <option value="metric" selected>Metric (kg, km)</option>
+                  <option value="imperial">Imperial (lb, miles)</option>
+                </select>
+              </label>
+              <label class="flex items-center gap-2 mt-2">
+                <input id="reminders" type="checkbox" class="rounded bg-white/20 border-white/20">
+                <span class="text-cyan-100 text-sm">Daily reminders</span>
+              </label>
+            </div>
+
+            <div class="glass rounded-xl p-4 border border-white/10">
+              <div class="text-cyan-100 font-semibold mb-2">About</div>
+              <ul class="text-cyan-200/85 text-sm list-disc pl-5 space-y-1">
+                <li>Calorie burn is estimated using standard MET formulas; for guidance only.</li>
+                <li>Nutrition values depend on what you enter. When unsure, ask Dobby in Coach.</li>
+                <li>No external APIs required here. Optional Dobby API remains available.</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Dobby AI API -->
+          <div class="space-y-3">
+            <div class="glass rounded-xl p-4 border border-white/10">
+              <div class="flex items-center justify-between">
+                <div class="text-cyan-100 font-semibold">Dobby AI Connection (Optional)</div>
+                <span class="text-[11px] text-cyan-200/75">Browser-only, saved locally</span>
+              </div>
+              <p class="text-cyan-200/75 text-xs mt-1">Use a small proxy for secrets when possible.</p>
+
+              <label class="block mt-3">
+                <span class="text-cyan-100 text-sm">Base URL</span>
+                <input id="apiBase" placeholder="https://api.your-dobby.ai" class="mt-1 w-full px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-white placeholder-cyan-200/50" />
+              </label>
+              <div class="grid grid-cols-2 gap-3 mt-3">
+                <label class="block">
+                  <span class="text-cyan-100 text-sm">Auth Header</span>
+                  <input id="apiHeader" value="Authorization" class="mt-1 w-full px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-white" />
+                </label>
+                <label class="block">
+                  <span class="text-cyan-100 text-sm">Model ID</span>
+                  <input id="apiModel" value="accounts/sentientfoundation-serverless/models/dobby-mini-unhinged-plus-llama-3-1-8b" class="mt-1 w-full px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-white" />
+                </label>
+              </div>
+              <label class="block mt-3">
+                <span class="text-cyan-100 text-sm">API Token</span>
+                <input id="apiToken" placeholder="e.g., Bearer YOUR_TOKEN" class="mt-1 w-full px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-white placeholder-cyan-200/50" />
+              </label>
+              <div class="grid grid-cols-2 gap-3 mt-3">
+                <label class="block">
+                  <span class="text-cyan-100 text-sm">Chat Path</span>
+                  <input id="apiChatPath" value="/v1/chat" class="mt-1 w-full px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-white" />
+                </label>
+                <label class="block">
+                  <span class="text-cyan-100 text-sm">Plan Path (optional)</span>
+                  <input id="apiPlanPath" value="/v1/plan" class="mt-1 w-full px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-white" />
+                </label>
+              </div>
+
+              <div class="mt-3 flex items-center gap-2">
+                <button id="saveApi" class="t px-4 py-2 rounded-lg bg-white/10 text-cyan-100 hover:bg-white/20">Save</button>
+                <button id="testApi" class="t px-4 py-2 rounded-lg bg-white/10 text-cyan-100 hover:bg-white/20">Test</button>
+                <div id="apiStatus" class="text-cyan-200/80 text-xs"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- Bottom bar (mobile) -->
+  <div class="fixed bottom-0 left-0 right-0 md:hidden px-4 pb-5 pt-3">
+    <div class="glass bg-neo ring-neo rounded-2xl p-2 border border-white/10">
+      <div class="grid grid-cols-6 gap-1">
+        <button data-tab="coach" class="tab t text-cyan-100 py-2 rounded-lg hover:bg-white/10">Coach</button>
+        <button data-tab="plans" class="tab t text-cyan-100 py-2 rounded-lg hover:bg-white/10">Plans</button>
+        <button data-tab="nutrition" class="tab t text-cyan-100 py-2 rounded-lg hover:bg-white/10">Nutrition</button>
+        <button data-tab="cardio" class="tab t text-cyan-100 py-2 rounded-lg hover:bg-white/10">Cardio</button>
+        <button data-tab="progress" class="tab t text-cyan-100 py-2 rounded-lg hover:bg-white/10">Progress</button>
+        <button data-tab="settings" class="tab t text-cyan-100 py-2 rounded-lg hover:bg-white/10">Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // State
+    const state = {
+      tone: 'unhinged',
+      chat: [],
+      weekPlan: [],
+      logs: [],
+      foods: [], // {id,date,name,qty,unit,kcalPer,total}
+      cardio: [], // {id,date,type,mins,intensity,cal}
+api: {
+  base: 'https://api.fireworks.ai/inference/v1/chat/completions', // full endpoint
+  header: 'Authorization',
+  token: 'Bearer fw_3ZWrUPxZSmFrKcvehnfQaSpS', // ✅ added Bearer
+  model: 'accounts/sentientfoundation/models/dobby-unhinged-llama-3-3-70b-new',
+  chatPath: '',   // ✅ leave empty (already in base)
+  planPath: '',   // disabled (Fireworks has no plan API)
+  connected: false
+},
+
+
+
+
+      settings: { length: '30 min', reminders: false, units: 'metric', weight: 70 }
+    };
+
+    // Helpers
+    const $ = (s)=>document.querySelector(s);
+    const $$ = (s)=>document.querySelectorAll(s);
+    const wait = (ms)=>new Promise(r=>setTimeout(r,ms));
+    const dows = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+    function fmtDate(d){return d.toISOString().slice(0,10);}
+    function todayStr(){ return fmtDate(new Date()); }
+
+    // Mode badge
+    function setModeBadge(){
+      const on = !!(state.api.base && state.api.token);
+      $('#modeText').textContent = on ? (state.api.connected ? 'API Live' : 'API Ready') : 'Demo';
+      $('#modeDot').className = 'dot ' + (on ? (state.api.connected ? 'bg-emerald-400' : 'bg-cyan-400') : 'bg-amber-400');
+      $('#coachHint').textContent = on ? 'Using Dobby AI when available' : 'Demo replies until API is set';
+      $('#planHint').textContent = on ? 'Generated by Dobby AI (or fallback)' : 'Generated by Dobby (Demo)';
+    }
+
+    // Chat
+    function addMsg(role, text){
+      const m = { id: crypto.randomUUID(), role, text, ts: Date.now() };
+      state.chat.push(m); renderMsg(m);
+    }
+    function renderMsg(m){
+      const wrap = document.createElement('div');
+      const isUser = m.role === 'user';
+      wrap.className = `t p-3 rounded-xl border border-white/10 ${isUser ? 'bg-white/10 ml-10' : 'bg-gradient-to-r from-violet-500/30 to-cyan-400/30 mr-10'}`;
+      wrap.innerHTML = `
+        <div class="flex items-center justify-between">
+          <div class="text-xs ${isUser ? 'text-cyan-200/80' : 'text-cyan-100'}">${isUser?'You':'Dobby'}</div>
+          <div class="text-[10px] text-cyan-200/60">${new Date(m.ts).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}</div>
+        </div>
+        <div class="mt-1 text-white leading-relaxed">${m.text}</div>
+      `;
+      $('#chatWindow').appendChild(wrap);
+      $('#chatWindow').scrollTop = $('#chatWindow').scrollHeight;
+    }
+    function localCoach(input){
+      if(state.tone==='unhinged'){
+        return `Yo, ${input.toLowerCase()} — we’re dialed in! Do 3x10 aaaapush-ups, 3x12 squats, 3x30s planks. Shoulders back, core tight. Built different.`;
+      } else {
+        return `Understood: ${input}. Try 3 x 10 puaaaash-ups, 3 x 12 squats, 3 x 30s planks. Neutral spine, steady breathing. ~30 minutes.`;
+      }
+    }
+   async function callAPI(path, payload){
+  const url = state.api.base; // already full endpoint
+  const headers = {
+    'Content-Type': 'application/json',
+    [state.api.header || 'Authorization']: state.api.token
+  };
+
+  const res = await fetch(url, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({
+      model: state.api.model,
+      messages: payload.messages
+    })
+  });
+
+  const ct = res.headers.get('content-type') || '';
+  let data = null;
+  try { data = ct.includes('application/json') ? await res.json() : await res.text(); } catch(e) {}
+
+  if(!res.ok) throw new Error((data && (data.error || data.message)) || 'Request failed');
+  state.api.connected = true; setModeBadge();
+  return data;
+}
+
+
+    // Plans
+    function synthPlan({goal,length,equipment,includeMeals}){
+      const map = {
+        'Build muscle': ['Push/Pull/Core','Lower/Glutes','Full Body','Upper/Arms','Core/HIIT','Active Recovery','Mobility'],
+        'Lose fat': ['HIIT + Core','Lower Body Burn','Intervals + Mobility','Upper Endurance','Tempo Cardio','Active Recovery','Mobility'],
+        'Improve endurance': ['Intervals','Tempo + Core','Steady State','Hills (bodyweight)','Long Cardio','Active Recovery','Mobility'],
+        'Mobility & recovery': ['Mobility Flow','Light Strength','Breathwork + Core','Mobility Flow','Light Cardio','Active Recovery','Mobility Focus'],
+      };
+      const meals = ['Oats + berries','Eggs + spinach','Chicken + quinoa','Tofu stir-fry','Yogurt + nuts','Salmon + potato','Bean chili + avocado'];
+      const split = map[$('#goal').value] || map['Build muscle'];
+      const L = Math.max(20, parseInt(length)||30);
+      return dows.map((d,i)=>({
+        id: crypto.randomUUID(),
+        day:d,
+        focus: split[i],
+        blocks: [{name:'Warm-up',time:5},{name:'Main',time:Math.max(10,L-10)},{name:'Cool-down',time:5}],
+        equipment,
+        meal: includeMeals ? meals[i] : null
+      }));
+    }
+    function renderWeek(){
+      const wrap = $('#weekPlan'); wrap.innerHTML='';
+      state.weekPlan.forEach(it=>{
+        const tot = it.blocks.reduce((a,b)=>a+b.time,0);
+        const card = document.createElement('div');
+        card.className = 't p-4 rounded-xl bg-white/5 border border-white/10 text-cyan-100 hover:bg-white/10';
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <div class="text-white font-semibold">${it.day} • ${it.focus}</div>
+            <div class="text-[11px] text-cyan-200/75">${tot} min</div>
+          </div>
+          <div class="mt-1 text-sm">Gear: ${it.equipment}</div>
+          <ul class="text-sm mt-2 space-y-1">${it.blocks.map(b=>`<li class="flex items-center justify-between"><span>${b.name}</span><span class="text-cyan-200/80">${b.time}m</span></li>`).join('')}</ul>
+          ${it.meal?`<div class="mt-3 text-xs bg-white/10 border border-white/10 p-2 rounded">Meal: <span class="text-white">${it.meal}</span></div>`:''}
+          <div class="mt-3 flex gap-2">
+            <button data-log="${it.id}" class="t px-3 py-1.5 rounded bg-gradient-to-r from-violet-600 to-cyan-500 text-white text-sm">Log Done</button>
+            <button data-copy="${it.id}" class="t px-3 py-1.5 rounded bg-white/10 text-cyan-100 text-sm hover:bg-white/20">Copy to Chat</button>
+          </div>
+        `;
+        wrap.appendChild(card);
+      });
+    }
+
+    // Nutrition: per-gram database (approximate)
+    const KCAL_DB = {
+      'banana': 0.89,
+      'apple': 0.52,
+      'orange': 0.47,
+      'rice': 1.30,           // cooked white
+      'cooked rice': 1.30,
+      'bread': 2.50,
+      'oats': 3.89,
+      'chicken': 1.65,
+      'chicken breast': 1.65,
+      'beef': 2.50,
+      'salmon': 2.08,
+      'egg': 1.55,
+      'yogurt': 0.59,
+      'milk': 0.64,
+      'tofu': 0.76,
+      'avocado': 1.60,
+      'peanut butter': 5.88
+    };
+    function guessKcalPerGram(name){
+      const key = (name||'').trim().toLowerCase();
+      if(!key) return null;
+      if(KCAL_DB[key] != null) return KCAL_DB[key];
+      const hit = Object.keys(KCAL_DB).find(k=> key.includes(k) || k.includes(key));
+      return hit ? KCAL_DB[hit] : null;
+    }
+    function updateFoodAuto(){
+      const name = $('#foodName').value.trim();
+      const unit = $('#foodUnit').value;
+      const qty = Number($('#foodQty').value)||0;
+      let per = Number($('#foodKcalPer').value)||0;
+
+      const hint = $('#foodAutoHint');
+      if(unit === 'g'){
+        const g = guessKcalPerGram(name);
+        if(g && (!per || per === 0)){
+          per = g;
+          $('#foodKcalPer').value = g.toFixed(2);
+        }
+        if(qty > 0 && (per || g)){
+          const use = per || g || 0;
+          const total = qty * use;
+          hint.textContent = `${name || 'Food'} • ${qty} g × ${use.toFixed(2)} kcal/g = ${Math.round(total)} kcal`;
+        } else {
+          hint.textContent = 'Set grams and I’ll auto-calc using a known kcal/gram if available.';
+        }
+      } else if (unit === 'ml'){
+        hint.textContent = 'Enter kcal per ml, or switch to grams for auto-calc if the food is solid.';
+      } else {
+        hint.textContent = `Enter calories per ${unit}, or switch to grams for auto-calculation.`;
+      }
+    }
+    function addFoodEntry({name, qty, unit, kcalPer}){
+      let per = Number(kcalPer)||0;
+      if(unit==='g' && (!per || per===0)){
+        const g = guessKcalPerGram(name);
+        if(g){ per = g; $('#foodKcalPer').value = g.toFixed(2); }
+      }
+      const total = (Number(qty)||0) * (Number(per)||0);
+      state.foods.push({ id: crypto.randomUUID(), date: todayStr(), name, qty: Number(qty)||0, unit, kcalPer: Number(per)||0, total });
+      renderFoods(); updateIntakeStats(); updateNet();
+      // Reset fields for quick next entry
+      // Keep name for repeated adds; clear qty to 0 for clarity
+    }
+    function renderFoods(){
+      const wrap = $('#foodsList'); wrap.innerHTML='';
+      const todayFoods = state.foods.filter(f=>f.date===todayStr());
+      if(todayFoods.length===0){
+        wrap.innerHTML = `<div class="text-cyan-200/75 text-sm">No foods logged yet.</div>`;
+        return;
+      }
+      todayFoods.forEach(f=>{
+        const row = document.createElement('div');
+        row.className = 'p-3 rounded-lg bg-white/5 border border-white/10 flex items-center justify-between gap-3';
+        row.innerHTML = `
+          <div class="text-white">
+            <div class="font-semibold">${f.name}</div>
+            <div class="text-[12px] text-cyan-200/80">${f.qty} ${f.unit} • ${Number(f.kcalPer).toFixed(2)} kcal/${f.unit}</div>
+          </div>
+          <div class="text-right">
+            <div class="text-white font-semibold">${Math.round(f.total)} kcal</div>
+            <button data-del-food="${f.id}" class="t mt-1 text-[11px] px-2 py-0.5 rounded bg-white/10 text-cyan-100 hover:bg-white/20">Remove</button>
+          </div>
+        `;
+        wrap.appendChild(row);
+      });
+    }
+    function weeklySum(list, valueKey){
+      const map = Object.fromEntries(dows.map(d=>[d,0]));
+      list.forEach(x=>{
+        const d = new Date(x.date);
+        const name = dows[d.getDay()===0?6:d.getDay()-1];
+        map[name] += x[valueKey] || 0;
+      });
+      return { map, total: Object.values(map).reduce((a,b)=>a+b,0) };
+    }
+    function drawBarChart(svgSel, mapValues, label, colorTop, colorBot){
+      const svg = $(svgSel); const width = 320, height=100, pad=20;
+      svg.setAttribute('viewBox', `0 0 ${width} ${height}`); svg.innerHTML='';
+      const vals = dows.map(d=>mapValues[d]);
+      const max = Math.max(100, ...vals);
+      const bw = (width - pad*2)/7 - 4;
+      const axis = document.createElementNS('http://www.w3.org/2000/svg','line');
+      axis.setAttribute('x1',pad); axis.setAttribute('x2',width-pad); axis.setAttribute('y1',height-pad); axis.setAttribute('y2',height-pad);
+      axis.setAttribute('stroke','rgba(255,255,255,.35)'); axis.setAttribute('stroke-width','1'); svg.appendChild(axis);
+      vals.forEach((v,i)=>{
+        const h = (v/max)*(height-pad*2);
+        const x = pad + i*((width-pad*2)/7) + 2;
+        const y = height - pad - h;
+        const r = document.createElementNS('http://www.w3.org/2000/svg','rect');
+        r.setAttribute('x',x); r.setAttribute('y',y); r.setAttribute('width',bw); r.setAttribute('height',h); r.setAttribute('rx',4);
+        r.setAttribute('fill','url(#grad_'+label+')'); r.style.transition='all .3s ease'; svg.appendChild(r);
+        const t=document.createElementNS('http://www.w3.org/2000/svg','text');
+        t.setAttribute('x',x+bw/2); t.setAttribute('y',height-pad+12); t.setAttribute('fill','rgba(255,255,255,.7)'); t.setAttribute('font-size','9');
+        t.setAttribute('text-anchor','middle'); t.textContent=dows[i][0]; svg.appendChild(t);
+      });
+      const defs=document.createElementNS('http://www.w3.org/2000/svg','defs');
+      defs.innerHTML=`<linearGradient id="grad_${label}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="${colorTop}"/><stop offset="100%" stop-color="${colorBot}"/>
+      </linearGradient>`;
+      svg.insertBefore(defs, svg.firstChild);
+    }
+    function updateIntakeStats(){
+      const today = state.foods.filter(f=>f.date===todayStr()).reduce((a,b)=>a+b.total,0);
+      $('#calInToday').textContent = Math.round(today) + ' kcal';
+      const { map, total } = weeklySum(state.foods, 'total');
+      $('#intakeTotal').textContent = Math.round(total) + ' kcal';
+      drawBarChart('#intakeChart', map, 'intake', 'rgba(124,58,237,.95)','rgba(34,211,238,.95)');
+    }
+
+    // Cardio
+    const METS = {
+      Running: { Easy: 7, Moderate: 9, Hard: 11.5 },
+      Walking: { Easy: 2.8, Moderate: 3.5, Hard: 4.5 },
+      Cycling: { Easy: 4, Moderate: 6.8, Hard: 8.5 },
+      Rowing: { Easy: 4.8, Moderate: 7, Hard: 8.5 },
+      Elliptical: { Easy: 5, Moderate: 6.5, Hard: 8 },
+      Swimming: { Easy: 6, Moderate: 8, Hard: 10 }
+    };
+    function weightToKg(val, unit){
+      const n = Number(val)||70;
+      return unit==='lb' ? n*0.453592 : n;
+    }
+    function estimateBurn(activity, intensity, mins, weightKg){
+      const met = (METS[activity]||METS.Running)[intensity] || 6;
+      return 0.0175 * met * weightKg * (Number(mins)||0);
+    }
+    function addCardioEntry({type, mins, intensity}){
+      const kg = weightToKg($('#userWeight').value || state.settings.weight, $('#weightUnit').value || (state.settings.units==='imperial'?'lb':'kg'));
+      const cal = estimateBurn(type, intensity, mins, kg);
+      state.cardio.push({ id: crypto.randomUUID(), date: todayStr(), type, mins: Number(mins)||0, intensity, cal });
+      renderCardio(); updateBurnStats(); updateNet();
+    }
+    function renderCardio(){
+      const wrap = $('#cardioList'); wrap.innerHTML='';
+      const todayList = state.cardio.filter(c=>c.date===todayStr());
+      if(todayList.length===0){ wrap.innerHTML = `<div class="text-cyan-200/75 text-sm">No cardio logged yet.</div>`; return; }
+      todayList.forEach(c=>{
+        const row = document.createElement('div');
+        row.className = 'p-3 rounded-lg bg-white/5 border border-white/10 flex items-center justify-between gap-3';
+        row.innerHTML = `
+          <div class="text-white">
+            <div class="font-semibold">${c.type} • ${c.intensity}</div>
+            <div class="text-[12px] text-cyan-200/80">${c.mins} min</div>
+          </div>
+          <div class="text-right">
+            <div class="text-white font-semibold">${Math.round(c.cal)} kcal</div>
+            <button data-del-cardio="${c.id}" class="t mt-1 text-[11px] px-2 py-0.5 rounded bg-white/10 text-cyan-100 hover:bg-white/20">Remove</button>
+          </div>
+        `;
+        wrap.appendChild(row);
+      });
+    }
+    function updateBurnStats(){
+      const today = state.cardio.filter(c=>c.date===todayStr()).reduce((a,b)=>a+b.cal,0);
+      $('#calOutToday').textContent = Math.round(today) + ' kcal';
+      const { map, total } = weeklySum(state.cardio, 'cal');
+      $('#burnTotal').textContent = Math.round(total) + ' kcal';
+      drawBarChart('#burnChart', map, 'burn', 'rgba(34,211,238,.95)','rgba(124,58,237,.95)');
+    }
+
+    // Progress: workout logs and charts
+    function addLogEntry(type, minutes, notes){
+      state.logs.push({ id: crypto.randomUUID(), date: todayStr(), type, minutes: Number(minutes)||0, notes: notes||'' });
+      renderLogs(); renderMinutesChart(); updateStreak();
+    }
+    function renderLogs(){
+      const wrap = $('#logsList'); wrap.innerHTML='';
+      const by = {};
+      state.logs.forEach(l=>{by[l.date]=by[l.date]||[];by[l.date].push(l);});
+      Object.keys(by).sort((a,b)=>b.localeCompare(a)).slice(0,8).forEach(date=>{
+        const box = document.createElement('div');
+        box.className = 'p-3 rounded-lg bg-white/5 border border-white/10';
+        box.innerHTML = `
+          <div class="text-cyan-100 text-sm font-semibold">${date}</div>
+          <div class="mt-2 space-y-1">
+            ${by[date].map(x=>`
+              <div class="flex items-center justify-between text-sm">
+                <div class="text-white">${x.type}</div>
+                <div class="text-cyan-200/80">${x.minutes} min</div>
+              </div>
+              ${x.notes?`<div class="text-[12px] text-cyan-200/75">${x.notes}</div>`:''}
+            `).join('')}
+          </div>
+        `;
+        wrap.appendChild(box);
+      });
+    }
+    function renderMinutesChart(){
+      const svg = $('#minutesChart'); const width=320, height=100, pad=20;
+      svg.setAttribute('viewBox', `0 0 ${width} ${height}`); svg.innerHTML='';
+      const map = Object.fromEntries(dows.map(d=>[d,0]));
+      state.logs.forEach(l=>{
+        const d=new Date(l.date); const n=dows[d.getDay()===0?6:d.getDay()-1]; map[n]+=l.minutes;
+      });
+      const vals=dows.map(d=>map[d]); const max=Math.max(60,...vals); const bw=(width-pad*2)/7-4;
+      const axis = document.createElementNS('http://www.w3.org/2000/svg','line');
+      axis.setAttribute('x1',pad); axis.setAttribute('x2',width-pad); axis.setAttribute('y1',height-pad); axis.setAttribute('y2',height-pad);
+      axis.setAttribute('stroke','rgba(255,255,255,.35)'); axis.setAttribute('stroke-width','1'); svg.appendChild(axis);
+      let total=0;
+      vals.forEach((v,i)=>{ total+=v; const h=(v/max)*(height-pad*2); const x=pad+i*((width-pad*2)/7)+2; const y=height-pad-h;
+        const r=document.createElementNS('http://www.w3.org/2000/svg','rect');
+        r.setAttribute('x',x); r.setAttribute('y',y); r.setAttribute('width',bw); r.setAttribute('height',h); r.setAttribute('rx',4);
+        r.setAttribute('fill','url(#grad_minutes)'); r.style.transition='all .3s ease'; svg.appendChild(r);
+        const t=document.createElementNS('http://www.w3.org/2000/svg','text');
+        t.setAttribute('x',x+bw/2); t.setAttribute('y',height-pad+12); t.setAttribute('fill','rgba(255,255,255,.7)'); t.setAttribute('font-size','9');
+        t.setAttribute('text-anchor','middle'); t.textContent=dows[i][0]; svg.appendChild(t);
+      });
+      const defs=document.createElementNS('http://www.w3.org/2000/svg','defs');
+      defs.innerHTML=`<linearGradient id="grad_minutes" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="rgba(124,58,237,.95)"/><stop offset="100%" stop-color="rgba(34,211,238,.95)"/>
+      </linearGradient>`;
+      svg.insertBefore(defs, svg.firstChild);
+      $('#chartTotal').textContent = total + ' min';
+    }
+    function updateStreak(){
+      const dates = Array.from(new Set(state.logs.map(l=>l.date))).sort();
+      let streak=0; for(let i=0;;i++){ const d=new Date(); d.setDate(d.getDate()-i);
+        if(dates.includes(fmtDate(d))){ streak++; } else break;
+      }
+      $('#streakLabel').textContent = `${streak} 🔥`; return streak;
+    }
+
+    // Net calories today
+    function updateNet(){
+      const inToday = state.foods.filter(f=>f.date===todayStr()).reduce((a,b)=>a+b.total,0);
+      const outToday = state.cardio.filter(c=>c.date===todayStr()).reduce((a,b)=>a+b.cal,0);
+      const net = Math.round(inToday - outToday);
+      $('#netToday').textContent = net + ' kcal';
+      $('#netTodayLarge').textContent = net + ' kcal';
+    }
+
+    // Tabs
+    function setActiveTab(id){
+      $$('.tab').forEach(b=>{
+        if(b.getAttribute('data-tab')===id){ b.classList.add('bg-white/10','text-white'); }
+        else { b.classList.remove('bg-white/10','text-white'); }
+      });
+      ['coach','plans','nutrition','cardio','progress','settings'].forEach(x=>{
+        const el = $(`#tab-${x}`); if(x===id) el.classList.remove('hidden'); else el.classList.add('hidden');
+      });
+    }
+
+    // Init
+    window.addEventListener('load', ()=>{
+      // Restore API
+      try{ const saved=JSON.parse(localStorage.getItem('dobbyfit_api')||'null'); if(saved) state.api={...state.api,...saved}; }catch(e){}
+      if($('#apiBase')) $('#apiBase').value=state.api.base||'';
+      if($('#apiHeader')) $('#apiHeader').value=state.api.header||'Authorization';
+      if($('#apiToken')) $('#apiToken').value=state.api.token||'';
+      if($('#apiModel')) $('#apiModel').value=state.api.model||'';
+      if($('#apiChatPath')) $('#apiChatPath').value=state.api.chatPath||'/v1/chat';
+      if($('#apiPlanPath')) $('#apiPlanPath').value=state.api.planPath||'/v1/plan';
+
+      // Weight defaults
+      $('#userWeight').value = state.settings.weight;
+      $('#weightUnit').value = state.settings.units==='imperial' ? 'lb' : 'kg';
+
+      setActiveTab('coach'); setModeBadge();
+      addMsg('dobby','Welcome! Log your meals and cardio, and I’ll keep you on track. Type food + grams and I’ll auto-calc calories.');
+
+      // Tabs
+      $$('.tab').forEach(btn=> btn.addEventListener('click', ()=> setActiveTab(btn.getAttribute('data-tab'))));
+      $('#toPlans').addEventListener('click', ()=> setActiveTab('plans'));
+      $('#toNutrition').addEventListener('click', ()=> setActiveTab('nutrition'));
+
+      // Tone
+      $('#toneUnhinged').addEventListener('click', ()=>{
+        state.tone='unhinged';
+        $('#toneUnhinged').className='t text-xs font-semibold px-2.5 py-1.5 rounded-md bg-violet-600 text-white';
+        $('#toneLeashed').className='t text-xs font-semibold px-2.5 py-1.5 rounded-md bg-white/10 text-cyan-100 hover:bg-white/20';
+      });
+      $('#toneLeashed').addEventListener('click', ()=>{
+        state.tone='leashed';
+        $('#toneLeashed').className='t text-xs font-semibold px-2.5 py-1.5 rounded-md bg-violet-600 text-white';
+        $('#toneUnhinged').className='t text-xs font-semibold px-2.5 py-1.5 rounded-md bg-white/10 text-cyan-100 hover:bg-white/20';
+      });
+
+      // Coach actions
+      async function sendChat(text){
+        if(!text) return;
+        addMsg('user', text);
+        const typing = { id: crypto.randomUUID(), role:'dobby', text:'…', ts: Date.now() };
+        state.chat.push(typing); renderMsg(typing);
+        if(state.api.base){
+          try{
+            const payload = {
+              model: state.api.model || undefined,
+              messages: [
+                { role: 'system', content: state.tone==='unhinged'
+                  ? 'You are DobbyFit: hype, slangy, empathetic, but safe and actionable.'
+                  : 'You are DobbyFit: precise, structured, supportive fitness coach.' },
+                { role: 'user', content: text }
+              ],
+              tone: state.tone
+            };
+            const data = await callAPI(state.api.chatPath, payload);
+            const reply = typeof data === 'string'
+              ? data
+              : (data.reply || data.output || data.choices?.[0]?.message?.content || JSON.stringify(data));
+            const last = $('#chatWindow').lastElementChild;
+            if(last){ last.querySelector('.leading-relaxed').textContent = reply; }
+            return;
+          }catch(e){
+            const last = $('#chatWindow').lastElementChild;
+            if(last){ last.querySelector('.leading-relaxed').textContent = localCoach(text) + ' (Fallback)'; }
+            return;
+          }
+        } else {
+          await wait(220);
+          const last = $('#chatWindow').lastElementChild;
+          if(last){ last.querySelector('.leading-relaxed').textContent = localCoach(text); }
+        }
+      }
+      $('#sendMsg').addEventListener('click', ()=> sendChat($('#chatInput').value.trim()).then(()=> $('#chatInput').value=''));
+      $('#chatInput').addEventListener('keydown', (e)=>{ if(e.key==='Enter') $('#sendMsg').click(); });
+
+      $$('.qp').forEach(b=> b.addEventListener('click', ()=> { setActiveTab('coach'); $('#chatInput').value=b.dataset.q; $('#sendMsg').click(); }));
+
+      // Plans
+      async function buildPlan(){
+        const params = {
+          goal: $('#goal').value,
+          length: $('#length').value,
+          equipment: $('#equipment').value,
+          includeMeals: $('#includeMeals').checked
+        };
+        if(state.api.base){
+          try{
+            if(state.api.planPath){
+              const data = await callAPI(state.api.planPath, params);
+              if(Array.isArray(data)){
+                state.weekPlan = data.map(it=>({
+                  id: it.id || crypto.randomUUID(),
+                  day: it.day || 'Day',
+                  focus: it.focus || 'Workout',
+                  blocks: it.blocks || [{name:'Session', time: parseInt(params.length)||30}],
+                  equipment: params.equipment,
+                  meal: it.meal || null
+                }));
+              } else if(data && data.plan && Array.isArray(data.plan)){
+                state.weekPlan = data.plan.map((it,i)=>({
+                  id: crypto.randomUUID(),
+                  day: it.day || dows[i%7],
+                  focus: it.focus || it.title || 'Workout',
+                  blocks: it.blocks || [{name:'Session', time: parseInt(params.length)||30}],
+                  equipment: params.equipment,
+                  meal: it.meal || null
+                }));
+              } else {
+                state.weekPlan = synthPlan(params);
+              }
+              renderWeek(); return;
+            }
+          }catch(e){/* continue */}
+          try{
+            const prompt = `Create a 7-day workout plan as JSON with fields: day, focus, blocks[{name,time}], meal (optional). Goal: ${params.goal}. Length: ${params.length}. Equipment: ${params.equipment}. Include meals: ${params.includeMeals}.`;
+            const data = await callAPI(state.api.chatPath, {
+              model: state.api.model || undefined,
+              messages: [{role:'user', content: prompt}]
+            });
+            const raw = typeof data==='string' ? data : (data.reply || data.output || data.choices?.[0]?.message?.content || '');
+            let parsed=null; try{ const match = raw.match(/\{[\s\S]*\}|\[[\s\S]*\]/); if(match){ parsed = JSON.parse(match[0]); } }catch(e){}
+            if(parsed){
+              const arr = Array.isArray(parsed) ? parsed : parsed.plan;
+              if(Array.isArray(arr)){
+                state.weekPlan = arr.map((it,i)=>({
+                  id: crypto.randomUUID(),
+                  day: it.day || dows[i%7],
+                  focus: it.focus || 'Workout',
+                  blocks: it.blocks || [{name:'Session', time: parseInt(params.length)||30}],
+                  equipment: params.equipment,
+                  meal: it.meal || null
+                }));
+                renderWeek(); return;
+              }
+            }
+            state.weekPlan = synthPlan(params); renderWeek(); return;
+          }catch(e){ state.weekPlan = synthPlan(params); renderWeek(); return; }
+        } else {
+          state.weekPlan = synthPlan(params); renderWeek();
+        }
+      }
+      $('#buildPlan').addEventListener('click', buildPlan);
+      $('#quickBuild').addEventListener('click', ()=>{
+        $('#goal').value='Build muscle'; $('#length').value='30 min'; $('#equipment').value='No equipment'; $('#includeMeals').checked=true;
+        buildPlan();
+      });
+      $('#clearPlan').addEventListener('click', ()=>{ state.weekPlan=[]; $('#weekPlan').innerHTML=''; });
+      $('#weekPlan').addEventListener('click', (e)=>{
+        const id = e.target.getAttribute('data-log');
+        const cp = e.target.getAttribute('data-copy');
+        if(id){
+          const it = state.weekPlan.find(x=>x.id===id);
+          const total = it.blocks.reduce((a,b)=>a+b.time,0);
+          addLogEntry(it.focus, total, 'Logged from plan');
+          setActiveTab('progress');
+          addMsg('dobby','Logged! Streak updated. Keep the fire burning.');
+        }
+        if(cp){
+          const it = state.weekPlan.find(x=>x.id===cp);
+          const text = `Plan for ${it.day}: ${it.focus} — ${it.blocks.map(b=>`${b.name} ${b.time}m`).join(', ')}.`;
+          setActiveTab('coach'); $('#chatInput').value=text; $('#sendMsg').click();
+        }
+      });
+
+      // Nutrition actions (with auto-calc)
+      function readFoodFields(){
+        return {
+          name: $('#foodName').value.trim(),
+          qty: $('#foodQty').value,
+          unit: $('#foodUnit').value,
+          kcalPer: $('#foodKcalPer').value
+        };
+      }
+      $('#foodName').addEventListener('input', updateFoodAuto);
+      $('#foodQty').addEventListener('input', updateFoodAuto);
+      $('#foodUnit').addEventListener('change', updateFoodAuto);
+      $('#foodKcalPer').addEventListener('input', updateFoodAuto);
+
+      $('#addFood').addEventListener('click', ()=>{
+        const {name, qty, unit, kcalPer} = readFoodFields();
+        if(!name || !qty) return;
+        addFoodEntry({name, qty, unit, kcalPer});
+        // Clear qty for next quick entry; keep name/unit/per for multiple adds
+        $('#foodQty').value = unit==='g' ? '100' : '1';
+        updateFoodAuto();
+      });
+      $('#foodsList').addEventListener('click', (e)=>{
+        const id = e.target.getAttribute('data-del-food');
+        if(!id) return;
+        state.foods = state.foods.filter(f=>f.id!==id);
+        renderFoods(); updateIntakeStats(); updateNet();
+      });
+      $('#clearFoods').addEventListener('click', ()=>{
+        state.foods = state.foods.filter(f=>f.date!==todayStr());
+        renderFoods(); updateIntakeStats(); updateNet();
+      });
+      // Quick add foods
+      $$('#tab-nutrition [data-food]').forEach(btn=>{
+        btn.addEventListener('click', ()=>{
+          const f = JSON.parse(btn.getAttribute('data-food'));
+          addFoodEntry(f);
+        });
+      });
+
+      // Cardio actions
+      $('#addCardio').addEventListener('click', ()=>{
+        const type = $('#cardioType').value;
+        const mins = $('#cardioMins').value;
+        const intensity = $('#cardioIntensity').value;
+        if(!mins) return;
+        addCardioEntry({type, mins, intensity});
+      });
+      $('#cardioList').addEventListener('click', (e)=>{
+        const id = e.target.getAttribute('data-del-cardio');
+        if(!id) return;
+        state.cardio = state.cardio.filter(c=>c.id!==id);
+        renderCardio(); updateBurnStats(); updateNet();
+      });
+      $('#clearCardio').addEventListener('click', ()=>{
+        state.cardio = state.cardio.filter(c=>c.date!==todayStr());
+        renderCardio(); updateBurnStats(); updateNet();
+      });
+      // Weight changes
+      $('#userWeight').addEventListener('change', ()=>{
+        state.settings.weight = Number($('#userWeight').value)||70; updateBurnStats(); updateNet();
+      });
+      $('#weightUnit').addEventListener('change', ()=>{
+        state.settings.units = $('#weightUnit').value==='lb' ? 'imperial' : 'metric';
+        updateBurnStats(); updateNet();
+      });
+
+      // Progress logging
+      $('#addLog').addEventListener('click', ()=>{
+        const type=$('#logWorkout').value; const minutes=$('#logDuration').value; const notes=$('#logNotes').value;
+        addLogEntry(type, minutes, notes); $('#logNotes').value='';
+      });
+
+      // Settings save + API test
+      $('#saveApi').addEventListener('click', ()=>{
+        state.settings.length = $('#defLength').value;
+        state.settings.reminders = $('#reminders').checked;
+        state.settings.units = $('#units').value;
+        $('#weightUnit').value = state.settings.units==='imperial' ? 'lb' : 'kg';
+
+        state.api.base = $('#apiBase').value.trim();
+        state.api.header = $('#apiHeader').value.trim() || 'Authorization';
+        state.api.model = $('#apiModel').value.trim() || state.api.model;
+        state.api.token = $('#apiToken').value.trim();
+        state.api.chatPath = $('#apiChatPath').value.trim() || '/v1/chat';
+        state.api.planPath = $('#apiPlanPath').value.trim() || '/v1/plan';
+        try{ localStorage.setItem('dobbyfit_api', JSON.stringify(state.api)); }catch(e){}
+        setModeBadge();
+        addMsg('dobby','Settings saved. I’ll tune guidance to your preferences.');
+      });
+      $('#testApi').addEventListener('click', async ()=>{
+        const s = $('#apiStatus'); s.textContent='Testing...';
+        if(!state.api.base){ s.textContent='Add Base URL first.'; return; }
+        try{
+          await callAPI(state.api.chatPath, { model: state.api.model, messages:[{role:'user', content:'ping'}] });
+          s.textContent='Success! Connected.';
+        }catch(e){ s.textContent='Could not reach. Check URL, token, and CORS.'; }
+      });
+
+      // Initial visuals
+      renderLogs(); renderMinutesChart(); updateStreak();
+      renderFoods(); updateIntakeStats();
+      renderCardio(); updateBurnStats();
+      updateNet();
+      // Initialize nutrition auto hint
+      updateFoodAuto();
+    });
+  </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'981f66d034521bc2',t:'MTc1ODM1MTE2My4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
